@@ -5,11 +5,10 @@ struct CalendarView: View {
     @Query private var observations: [RainObservation]
     @State private var displayedMonth: Date = Calendar.current.startOfMonth(for: .now)
     @State private var showingMonthPicker = false
-    @State private var pickerDate: Date = .now
     @AppStorage("useMetric") private var useMetric = false
 
     private let calendar = Calendar.current
-    private let dayColumns = Array(repeating: GridItem(.flexible()), count: 7)
+    private let dayColumns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
     private let weekdaySymbols = Calendar.current.veryShortWeekdaySymbols
 
     private var dailyTotals: [Date: Double] {
@@ -127,7 +126,8 @@ struct CalendarView: View {
                     .background(Color(.secondarySystemGroupedBackground))
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                 }
-                .padding()
+                .padding(.vertical)
+                .systemHorizontalMargins()
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Calendar")
@@ -160,7 +160,6 @@ struct CalendarView: View {
             Spacer()
 
             Button {
-                pickerDate = displayedMonth
                 showingMonthPicker = true
             } label: {
                 HStack(spacing: 4) {
@@ -174,9 +173,8 @@ struct CalendarView: View {
             }
             .hoverEffect()
             .sheet(isPresented: $showingMonthPicker) {
-                MonthPickerSheet(selectedDate: $pickerDate) {
-                    displayedMonth = calendar.startOfMonth(for: pickerDate)
-                    showingMonthPicker = false
+                MonthPickerSheet(initialMonth: displayedMonth) { month in
+                    displayedMonth = calendar.startOfMonth(for: month)
                 }
             }
 
@@ -327,8 +325,9 @@ struct TintedIconLabelStyle: LabelStyle {
 }
 
 struct MonthPickerSheet: View {
-    @Binding var selectedDate: Date
-    let onDone: () -> Void
+    let onSelect: (Date) -> Void
+
+    @Environment(\.dismiss) private var dismiss
 
     private let calendar = Calendar.current
     private let monthSymbols = Calendar.current.monthSymbols
@@ -347,12 +346,11 @@ struct MonthPickerSheet: View {
         return selectedYear == currentYear ? currentMonth : 12
     }
 
-    init(selectedDate: Binding<Date>, onDone: @escaping () -> Void) {
-        self._selectedDate = selectedDate
-        self.onDone = onDone
+    init(initialMonth: Date, onSelect: @escaping (Date) -> Void) {
+        self.onSelect = onSelect
         let cal = Calendar.current
-        _selectedMonth = State(initialValue: cal.component(.month, from: selectedDate.wrappedValue))
-        _selectedYear = State(initialValue: cal.component(.year, from: selectedDate.wrappedValue))
+        _selectedMonth = State(initialValue: cal.component(.month, from: initialMonth))
+        _selectedYear = State(initialValue: cal.component(.year, from: initialMonth))
     }
 
     var body: some View {
@@ -390,16 +388,30 @@ struct MonthPickerSheet: View {
                         components.year = selectedYear
                         components.month = selectedMonth
                         components.day = 1
-                        selectedDate = calendar.date(from: components) ?? selectedDate
-                        onDone()
+                        if let month = calendar.date(from: components) {
+                            onSelect(month)
+                        }
+                        dismiss()
                     }
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { onDone() }
+                    Button("Cancel") { dismiss() }
                 }
             }
         }
         .presentationDetents([.height(280)])
+    }
+}
+
+private extension View {
+    /// Matches the side margins that lists use, which are uneven on iPhone Duo.
+    @ViewBuilder
+    func systemHorizontalMargins() -> some View {
+        if #available(iOS 27.1, *) {
+            contentMargins(for: .container, edges: .horizontal)
+        } else {
+            padding(.horizontal)
+        }
     }
 }
 
