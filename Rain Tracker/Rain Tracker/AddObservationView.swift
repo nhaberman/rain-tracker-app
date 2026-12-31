@@ -47,7 +47,6 @@ struct AddObservationView: View {
             }
             .navigationTitle("Log Rain")
             .navigationBarTitleDisplayMode(.inline)
-            .frame(maxWidth: 540)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             .onAppear { amountFocused = true }
