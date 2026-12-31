@@ -1,6 +1,6 @@
 # App Store listing
 
-> Version 1.0.0
+> Version 1.1
 
 ## App Name
 
@@ -37,7 +37,7 @@ QUICKLY LOG RAIN MEASUREMENTS
 
 - Enter the rain amount (in inches or millimeters) and you're done
 - Optionally add the time of day (overnight, morning, afternoon, or evening) to a measurement to remember when the rain fell that day
-- Adjust the day when adding a measurment to log previous rainfall
+- Adjust the day when adding a measurement to log previous rainfall
 - Edit or delete any past measurements
 
 VIEW YOUR RAIN TOTALS
@@ -61,4 +61,5 @@ SIMPLE, PRIVATE, AND FREE
 
 ## What's New
 
-N/A
+- Support for iPhone Duo
+- Minor bug fixes to the layout on the Calendar Tab
